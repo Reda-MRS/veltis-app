@@ -3,33 +3,11 @@ import type { Comparaison, Defaults, ResultatPIC, Scenario, Synthese } from "./t
 // Même origine : en local Vite redirige /api vers FastAPI, sur Vercel /api est la fonction Python.
 const BASE = import.meta.env.VITE_API_URL ?? "";
 
-const TOKEN_KEY = "veltis.jeton";
-export const auth = {
-  jeton: () => localStorage.getItem(TOKEN_KEY),
-  utilisateur: () => localStorage.getItem(TOKEN_KEY + ".user"),
-  enregistrer: (jeton: string, utilisateur: string) => {
-    localStorage.setItem(TOKEN_KEY, jeton);
-    localStorage.setItem(TOKEN_KEY + ".user", utilisateur);
-  },
-  effacer: () => {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(TOKEN_KEY + ".user");
-  },
-};
-
-/** Événement émis quand l'API répond 401 (jeton absent ou expiré) : l'appli revient à l'écran de connexion. */
-export const DECONNEXION = "veltis:deconnexion";
-
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const jeton = auth.jeton();
   const r = await fetch(`${BASE}${path}`, {
+    headers: { "Content-Type": "application/json" },
     ...init,
-    headers: { "Content-Type": "application/json", ...(jeton ? { Authorization: `Bearer ${jeton}` } : {}) },
   });
-  if (r.status === 401 && !path.startsWith("/api/auth/login")) {
-    auth.effacer();
-    window.dispatchEvent(new Event(DECONNEXION));
-  }
   if (!r.ok) {
     let detail = `${r.status} ${r.statusText}`;
     try {
@@ -73,11 +51,6 @@ function body(s: Scenario) {
 }
 
 export const api = {
-  login: (identifiant: string, mot_de_passe: string) =>
-    call<{ jeton: string; utilisateur: string }>("/api/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ identifiant, mot_de_passe }),
-    }),
   defaults: () => call<Defaults>("/api/pic/defaults"),
   calculer: (s: Scenario) => call<ResultatPIC>("/api/pic/calculer", { method: "POST", body: body(s) }),
   comparer: (s: Scenario) =>

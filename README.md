@@ -56,20 +56,6 @@ pas de disque persistant, donc SQLite ne peut pas y être conservé. On a donc c
 Si plus tard il faut partager des scénarios entre joueurs (classement des équipes, CDC 5.3),
 on pourra ajouter une base hébergée (par exemple Postgres via Neon ou Supabase) sans toucher au calcul.
 
-## Connexion
-
-L'application s'ouvre sur un écran de connexion. Comptes :
-
-| Profil | Identifiant | Mot de passe |
-|---|---|---|
-| Étudiant | `etudiant` | `elog` |
-| Enseignant | `enseignant` | `prof` |
-
-Ils sont définis dans `backend/app/auth.py`. Le dépôt étant public, ces mots de passe sont
-volontairement simples et ne protègent qu'une démonstration. Pour en mettre d'autres sans
-modifier le code : variable d'environnement `APP_USERS` = `identifiant:motdepasse;identifiant2:motdepasse2`
-(sur Vercel : *Settings → Environment Variables*, puis redéployer).
-
 ## Installation (poste de l'enseignant)
 
 Prérequis : **Python 3.10+** et **Node.js 20+**.
@@ -99,7 +85,7 @@ cd frontend
 npm run dev
 ```
 
-Ouvrir http://localhost:5173 et se connecter (par exemple `etudiant` / `elog`). Vite redirige les appels `/api` vers l'API.
+Ouvrir http://localhost:5173. Vite redirige les appels `/api` vers l'API.
 
 ## Tests
 
@@ -127,8 +113,6 @@ Vérification : `https://<votre-projet>.vercel.app/api/health` doit renvoyer `{"
 | Méthode | Route | Rôle |
 |---|---|---|
 | GET | `/api/health` | état de l'API |
-| POST | `/api/auth/login` | connexion, renvoie un jeton |
-| GET | `/api/auth/me` | utilisateur connecté |
 | GET | `/api/pic/defaults` | données de base et paramètres par défaut |
 | POST | `/api/pic/calculer` | calcule le PIC |
 | POST | `/api/pic/comparer` | compare les 3 stratégies appliquées aux 12 mois |

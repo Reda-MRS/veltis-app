@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, auth, DECONNEXION } from "./api";
+import { api } from "./api";
 import type { Decision, Defaults, ResultatPIC, Scenario } from "./types";
 import PicPage from "./pages/PicPage";
 import DonneesPage from "./pages/DonneesPage";
 import JournalPage from "./pages/JournalPage";
-import LoginPage from "./pages/LoginPage";
 
 type Page = "donnees" | "pic" | "pdp" | "mrp" | "crp" | "kpi" | "journal";
 
@@ -22,19 +21,6 @@ const STORAGE = "veltis.scenario.v1";
 const STORAGE_LOG = "veltis.journal.v1";
 
 export default function App() {
-  const [utilisateur, setUtilisateur] = useState<string | null>(() => (auth.jeton() ? auth.utilisateur() : null));
-
-  useEffect(() => {
-    const out = () => setUtilisateur(null);
-    window.addEventListener(DECONNEXION, out);
-    return () => window.removeEventListener(DECONNEXION, out);
-  }, []);
-
-  if (!utilisateur) return <LoginPage onLogin={setUtilisateur} />;
-  return <Shell utilisateur={utilisateur} deconnecter={() => { auth.effacer(); setUtilisateur(null); }} />;
-}
-
-function Shell({ utilisateur, deconnecter }: { utilisateur: string; deconnecter: () => void }) {
   const [page, setPage] = useState<Page>(() => (location.hash.slice(1) as Page) || "pic");
   const [defaults, setDefaults] = useState<Defaults | null>(null);
   const [scenario, setScenario] = useState<Scenario | null>(null);
@@ -170,10 +156,6 @@ function Shell({ utilisateur, deconnecter }: { utilisateur: string; deconnecter:
             <button onClick={reinitialiser} className="text-xs text-ink-2 underline hover:text-ink">
               Réinitialiser
             </button>
-            <span className="pl-3 ml-1 border-l border-slate-200 text-xs text-ink-2">
-              {utilisateur} ·{" "}
-              <button onClick={deconnecter} className="underline hover:text-ink">Déconnexion</button>
-            </span>
           </div>
         </header>
 
