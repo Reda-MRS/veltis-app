@@ -1,16 +1,12 @@
 """Connexion à l'application (identifiant + mot de passe) avec un jeton signé.
 
-Les comptes ne sont PAS dans le code (le dépôt est public) : ils sont lus dans la
-variable d'environnement ``APP_USERS``, au format ``identifiant:motdepasse``,
-plusieurs comptes séparés par des points-virgules, par exemple ::
+Comptes par défaut (choisis par l'équipe, volontairement simples pour la démonstration) :
+    etudiant / elog      et      enseignant / prof
+ATTENTION : le dépôt étant public, ces mots de passe sont lisibles par tous. Pour les
+remplacer sans toucher au code, définir la variable d'environnement ``APP_USERS`` au format
+``identifiant:motdepasse;identifiant2:motdepasse2`` (elle remplace alors les comptes par défaut).
 
-    APP_USERS="reda:MonMotDePasse;prof:UnAutreMotDePasse"
-
-``APP_SECRET`` (facultatif mais conseillé) sert à signer les jetons.
-
-En local, si ``APP_USERS`` n'est pas défini et qu'on n'est pas sur Vercel, un compte
-de démonstration ``demo`` / ``demo`` est créé pour que l'enseignant puisse tester.
-Sur Vercel, sans ``APP_USERS``, personne ne peut se connecter.
+``APP_SECRET`` (facultatif) sert à signer les jetons ; ce n'est pas un mot de passe.
 
 Le jeton est sans état (pas de base de données) : ``identifiant|expiration|signature``,
 signature = HMAC-SHA256(APP_SECRET, "identifiant|expiration"). Durée : 12 heures.
@@ -26,12 +22,13 @@ import time
 from fastapi import Header, HTTPException
 
 DUREE_JETON_S = 12 * 3600
+COMPTES_DEFAUT = {"etudiant": "elog", "enseignant": "prof"}
 
 
 def comptes() -> dict[str, str]:
     raw = os.environ.get("APP_USERS", "").strip()
     if not raw:
-        return {} if os.environ.get("VERCEL") else {"demo": "demo"}
+        return dict(COMPTES_DEFAUT)
     out = {}
     for item in raw.split(";"):
         if ":" in item:
@@ -42,7 +39,7 @@ def comptes() -> dict[str, str]:
 
 
 def _secret() -> bytes:
-    s = os.environ.get("APP_SECRET") or ("veltis|" + os.environ.get("APP_USERS", "demo:demo"))
+    s = os.environ.get("APP_SECRET") or ("veltis|" + os.environ.get("APP_USERS", ""))
     return hashlib.sha256(s.encode()).digest()
 
 

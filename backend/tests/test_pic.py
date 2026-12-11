@@ -112,8 +112,8 @@ def test_api_et_performance(monkeypatch):
     from backend.app.main import app
     c = TestClient(app)
     assert c.get("/api/pic/defaults").status_code == 401          # connexion obligatoire
-    assert c.post("/api/auth/login", json={"identifiant": "demo", "mot_de_passe": "faux"}).status_code == 401
-    jeton = c.post("/api/auth/login", json={"identifiant": "demo", "mot_de_passe": "demo"}).json()["jeton"]
+    assert c.post("/api/auth/login", json={"identifiant": "etudiant", "mot_de_passe": "faux"}).status_code == 401
+    jeton = c.post("/api/auth/login", json={"identifiant": "etudiant", "mot_de_passe": "elog"}).json()["jeton"]
     c.headers["Authorization"] = f"Bearer {jeton}"
     d = c.get("/api/pic/defaults").json()
     assert [f["code"] for f in d["familles"]] == ["URBAN", "TRAIL", "CARGO"]
@@ -132,6 +132,6 @@ def test_jeton(monkeypatch):
     j = auth.connecter("prof", "xyz")
     assert auth.verifier_jeton(j) == "prof"
     assert auth.verifier_jeton(j[:-4] + "AAAA") is None            # jeton modifié refusé
-    monkeypatch.setenv("VERCEL", "1")
     monkeypatch.delenv("APP_USERS")
-    assert auth.comptes() == {}                                     # sur Vercel : pas de compte démo
+    assert auth.comptes() == {"etudiant": "elog", "enseignant": "prof"}   # comptes par défaut
+    assert auth.verifier_jeton(auth.connecter("enseignant", "prof")) == "enseignant"

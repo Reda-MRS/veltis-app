@@ -58,16 +58,17 @@ on pourra ajouter une base hébergée (par exemple Postgres via Neon ou Supabase
 
 ## Connexion
 
-L'application s'ouvre sur un écran de connexion (identifiant + mot de passe). Toutes les routes
-`/api/pic/...` exigent un jeton obtenu à la connexion (valable 12 h).
+L'application s'ouvre sur un écran de connexion. Comptes :
 
-- **En local** : sans configuration, le compte de démonstration est `demo` / `demo`.
-- **Sur Vercel** : les comptes sont définis dans les variables d'environnement du projet
-  (*Settings → Environment Variables*), jamais dans le code, puisque le dépôt est public :
-  - `APP_USERS` = `identifiant:motdepasse`, plusieurs comptes séparés par `;`
-    (exemple : `reda:xxxx;prof:yyyy`) ;
-  - `APP_SECRET` = une longue chaîne aléatoire qui sert à signer les jetons.
-  Sans `APP_USERS`, personne ne peut se connecter au site en ligne. Après un changement, redéployer.
+| Profil | Identifiant | Mot de passe |
+|---|---|---|
+| Étudiant | `etudiant` | `elog` |
+| Enseignant | `enseignant` | `prof` |
+
+Ils sont définis dans `backend/app/auth.py`. Le dépôt étant public, ces mots de passe sont
+volontairement simples et ne protègent qu'une démonstration. Pour en mettre d'autres sans
+modifier le code : variable d'environnement `APP_USERS` = `identifiant:motdepasse;identifiant2:motdepasse2`
+(sur Vercel : *Settings → Environment Variables*, puis redéployer).
 
 ## Installation (poste de l'enseignant)
 
@@ -98,7 +99,7 @@ cd frontend
 npm run dev
 ```
 
-Ouvrir http://localhost:5173 et se connecter avec `demo` / `demo`. Vite redirige les appels `/api` vers l'API.
+Ouvrir http://localhost:5173 et se connecter (par exemple `etudiant` / `elog`). Vite redirige les appels `/api` vers l'API.
 
 ## Tests
 
