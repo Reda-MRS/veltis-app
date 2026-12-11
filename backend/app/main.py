@@ -6,6 +6,8 @@ convient aux fonctions serverless de Vercel (pas de disque persistant).
 
 Routes (toutes préfixées par /api) :
     GET  /api/health              état de l'API
+    POST /api/auth/login          connexion -> jeton (toutes les routes /api/pic exigent ce jeton)
+    GET  /api/auth/me             utilisateur connecté
     GET  /api/pic/defaults        données de base + paramètres par défaut du PIC
     POST /api/pic/calculer        calcule le PIC (3 familles × 12 mois)
     POST /api/pic/comparer        compare les 3 stratégies appliquées aux 12 mois
@@ -16,10 +18,11 @@ from __future__ import annotations
 import time
 from typing import Literal, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
+from .auth import connecter, utilisateur_connecte
 from .config import PARAMETRES_GLOBAUX
 from .data_loader import capacite_ligne_h_mois, defaults_payload, parametres_famille_defaut
 from .pic import FamilleInput, Globaux, calculer_pic, comparer_strategies, suggerer_production_reguliere
@@ -84,17 +87,32 @@ def _build(req: PicRequest) -> tuple[list[FamilleInput], Globaux]:
     return fams, glob
 
 
+class LoginIn(BaseModel):
+    identifiant: str
+    mot_de_passe: str
+
+
 @app.get("/api/health")
 def health() -> dict:
     return {"status": "ok"}
 
 
-@app.get("/api/pic/defaults")
+@app.post("/api/auth/login")
+def login(body: LoginIn) -> dict:
+    return {"jeton": connecter(body.identifiant.strip(), body.mot_de_passe), "utilisateur": body.identifiant.strip()}
+
+
+@app.get("/api/auth/me")
+def me(u: str = Depends(utilisateur_connecte)) -> dict:
+    return {"utilisateur": u}
+
+
+@app.get("/api/pic/defaults", dependencies=[Depends(utilisateur_connecte)])
 def pic_defaults() -> dict:
     return defaults_payload()
 
 
-@app.post("/api/pic/calculer")
+@app.post("/api/pic/calculer", dependencies=[Depends(utilisateur_connecte)])
 def pic_calculer(req: PicRequest) -> dict:
     t0 = time.perf_counter()
     fams, glob = _build(req)
@@ -104,13 +122,13 @@ def pic_calculer(req: PicRequest) -> dict:
     return res
 
 
-@app.post("/api/pic/comparer")
+@app.post("/api/pic/comparer", dependencies=[Depends(utilisateur_connecte)])
 def pic_comparer(req: PicRequest) -> dict:
     fams, glob = _build(req)
     return {"familles": comparer_strategies(fams, glob)}
 
 
-@app.post("/api/pic/suggerer")
+@app.post("/api/pic/suggerer", dependencies=[Depends(utilisateur_connecte)])
 def pic_suggerer(req: PicRequest) -> dict:
     fams, glob = _build(req)
     return {"familles": [suggerer_production_reguliere(f, glob) for f in fams]}

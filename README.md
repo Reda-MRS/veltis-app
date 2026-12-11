@@ -56,6 +56,19 @@ pas de disque persistant, donc SQLite ne peut pas y être conservé. On a donc c
 Si plus tard il faut partager des scénarios entre joueurs (classement des équipes, CDC 5.3),
 on pourra ajouter une base hébergée (par exemple Postgres via Neon ou Supabase) sans toucher au calcul.
 
+## Connexion
+
+L'application s'ouvre sur un écran de connexion (identifiant + mot de passe). Toutes les routes
+`/api/pic/...` exigent un jeton obtenu à la connexion (valable 12 h).
+
+- **En local** : sans configuration, le compte de démonstration est `demo` / `demo`.
+- **Sur Vercel** : les comptes sont définis dans les variables d'environnement du projet
+  (*Settings → Environment Variables*), jamais dans le code, puisque le dépôt est public :
+  - `APP_USERS` = `identifiant:motdepasse`, plusieurs comptes séparés par `;`
+    (exemple : `reda:xxxx;prof:yyyy`) ;
+  - `APP_SECRET` = une longue chaîne aléatoire qui sert à signer les jetons.
+  Sans `APP_USERS`, personne ne peut se connecter au site en ligne. Après un changement, redéployer.
+
 ## Installation (poste de l'enseignant)
 
 Prérequis : **Python 3.10+** et **Node.js 20+**.
@@ -85,7 +98,7 @@ cd frontend
 npm run dev
 ```
 
-Ouvrir http://localhost:5173. Vite redirige les appels `/api` vers l'API.
+Ouvrir http://localhost:5173 et se connecter avec `demo` / `demo`. Vite redirige les appels `/api` vers l'API.
 
 ## Tests
 
@@ -113,6 +126,8 @@ Vérification : `https://<votre-projet>.vercel.app/api/health` doit renvoyer `{"
 | Méthode | Route | Rôle |
 |---|---|---|
 | GET | `/api/health` | état de l'API |
+| POST | `/api/auth/login` | connexion, renvoie un jeton |
+| GET | `/api/auth/me` | utilisateur connecté |
 | GET | `/api/pic/defaults` | données de base et paramètres par défaut |
 | POST | `/api/pic/calculer` | calcule le PIC |
 | POST | `/api/pic/comparer` | compare les 3 stratégies appliquées aux 12 mois |

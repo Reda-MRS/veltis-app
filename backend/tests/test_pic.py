@@ -105,10 +105,16 @@ def test_matiere_hs_option():
     assert l3["cout_hs"] == pytest.approx(4200.0)
 
 
-def test_api_et_performance():
+def test_api_et_performance(monkeypatch):
+    monkeypatch.delenv("APP_USERS", raising=False)
+    monkeypatch.delenv("VERCEL", raising=False)
     from fastapi.testclient import TestClient
     from backend.app.main import app
     c = TestClient(app)
+    assert c.get("/api/pic/defaults").status_code == 401          # connexion obligatoire
+    assert c.post("/api/auth/login", json={"identifiant": "demo", "mot_de_passe": "faux"}).status_code == 401
+    jeton = c.post("/api/auth/login", json={"identifiant": "demo", "mot_de_passe": "demo"}).json()["jeton"]
+    c.headers["Authorization"] = f"Bearer {jeton}"
     d = c.get("/api/pic/defaults").json()
     assert [f["code"] for f in d["familles"]] == ["URBAN", "TRAIL", "CARGO"]
     body = {"familles": [{"code": f["code"], "prevision": f["prevision"], "strategies": f["strategies"]}
@@ -118,3 +124,14 @@ def test_api_et_performance():
     assert r.status_code == 200
     assert time.perf_counter() - t0 < 5                    # CDC : recalcul < 5 s
     assert len(r.json()["familles"]) == 3 and len(r.json()["globale"]) == 12
+
+
+def test_jeton(monkeypatch):
+    from backend.app import auth
+    monkeypatch.setenv("APP_USERS", "reda:abc;prof:xyz")
+    j = auth.connecter("prof", "xyz")
+    assert auth.verifier_jeton(j) == "prof"
+    assert auth.verifier_jeton(j[:-4] + "AAAA") is None            # jeton modifié refusé
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.delenv("APP_USERS")
+    assert auth.comptes() == {}                                     # sur Vercel : pas de compte démo
