@@ -1,0 +1,37 @@
+code_article,designation,type,famille,unite,delai_obtention_sem,cout_unitaire,stock_securite
+URB-01,Citadine 500 Wh,PF,URBAN,u,1,618.5,25
+URB-02,Citadine Pliante 400 Wh,PF,URBAN,u,1,580.63,15
+URB-03,Citadine Confort 625 Wh,PF,URBAN,u,1,660.55,20
+URB-04,Speedbike 45 km/h,PF,URBAN,u,1,747.7,10
+TRA-01,VTC Trail 500 Wh,PF,TRAIL,u,1,955.25,12
+TRA-02,VTT Enduro 630 Wh,PF,TRAIL,u,1,999.47,8
+TRA-03,Gravel électrique 400 Wh,PF,TRAIL,u,1,893.9,8
+CAR-01,Cargo Biporteur 650 Wh,PF,CARGO,u,1,1446.58,6
+CAR-02,Cargo Triporteur 750 Wh,PF,CARGO,u,1,1496.45,4
+SE-CAD-URB,Ensemble cadre urbain,SE,URBAN,u,1,80.0,85
+SE-ROU-URB,Ensemble roues 28 pouces,SE,URBAN,u,1,60.0,105
+SE-TRN-URB,Ensemble transmission et freins urbain,SE,URBAN,u,1,99.0,75
+SE-MOT-URB,Groupe moteur 250 W,SE,URBAN,u,1,165.0,75
+SE-CAD-TRA,Ensemble cadre trail,SE,TRAIL,u,1,260.0,50
+SE-ROU-TRA,"Ensemble roues trail 27,5 pouces",SE,TRAIL,u,1,85.0,30
+SE-TRN-TRA,Ensemble transmission trail,SE,TRAIL,u,1,55.0,60
+SE-FRE-TRA,Ensemble freins trail,SE,TRAIL,u,1,44.0,60
+SE-MOT-TRA,Groupe moteur 350 W,SE,TRAIL,u,1,290.0,60
+SE-CAD-CAR,Ensemble cadre cargo,SE,CARGO,u,1,700.0,25
+SE-ROU-CAR,Ensemble roues cargo renforcées,SE,CARGO,u,1,85.0,25
+SE-TRN-CAR,Ensemble transmission cargo,SE,CARGO,u,1,55.0,25
+SE-FRE-CAR,Ensemble freins cargo,SE,CARGO,u,1,44.0,25
+SE-MOT-CAR,Groupe moteur cargo 350 W,SE,CARGO,u,1,290.0,25
+CA-BAT-400,Batterie 400 Wh,CA,COMMUN,u,10,150.0,130
+CA-BAT-500,Batterie 500 Wh,CA,COMMUN,u,8,185.0,185
+CA-BAT-625,Batterie 625 Wh,CA,COMMUN,u,8,225.0,125
+CA-BAT-750,Batterie 750 Wh,CA,CARGO,u,9,270.0,30
+CA-CAD-ALU,Cadre aluminium urbain + fourche rigide,CA,URBAN,u,4,80.0,170
+CA-CAD-CAR,Cadre cargo renforcé + plateau de charge,CA,CARGO,u,3,700.0,50
+CA-CAD-TRA,Cadre aluminium trail + fourche suspendue,CA,TRAIL,u,4,260.0,95
+CA-FRE-HYD,Frein à disque hydraulique (unité),CA,COMMUN,u,4,22.0,620
+CA-MOT-250,Moteur 250 W (classe 40-50 Nm),CA,URBAN,u,8,165.0,225
+CA-MOT-350,Moteur 350 W (classe 75-85 Nm),CA,COMMUN,u,10,290.0,240
+CA-ROU-27,"Paire de roues 27,5 pouces renforcées",CA,COMMUN,paire,3,85.0,105
+CA-ROU-28,Paire de roues 28 pouces,CA,COMMUN,paire,3,60.0,210
+CA-TRN-9V,Groupe de transmission 9 vitesses,CA,COMMUN,u,4,55.0,310

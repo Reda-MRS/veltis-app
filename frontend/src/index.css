@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --color-urban: #257de0;
+  --color-trail: #f47230;
+  --color-cargo: #00b894;
+  --color-ink: #191919;
+  --color-ink-2: #666666;
+  --color-brand: #1e3a5f;
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-slate-50 text-ink antialiased; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.num { font-variant-numeric: tabular-nums; }
+input[type="number"]::-webkit-inner-spin-button { opacity: 0.4; }

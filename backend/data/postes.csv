@@ -1,0 +1,6 @@
+code_poste,libelle,capacite_normale_h_semaine,cout_horaire,taux_HS_max
+P1-PREP,Préparation cadre,105,40.0,20
+P2-MOT,Montage moteur et transmission,105,44.0,20
+P3-ROUE,Montage roues et freins,35,40.0,20
+P4-ELEC,Câblage électronique et batterie,105,46.0,20
+P5-QC,Contrôle qualité et finition,105,38.0,20
